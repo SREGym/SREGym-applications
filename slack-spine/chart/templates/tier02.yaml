@@ -53,6 +53,7 @@ spec:
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           command: ["/usr/local/bin/flannel"]
           env:
+            {{- include "slack.gomaxprocs" (dict "root" $ "key" "flannel") | nindent 12 }}
             - name: PORT
               value: "8200"
             - name: RING_PATH
@@ -129,6 +130,7 @@ spec:
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           command: ["/usr/local/bin/channel-rt"]
           env:
+            {{- include "slack.gomaxprocs" (dict "root" $ "key" "channelRt") | nindent 12 }}
             - name: PORT
               value: "8201"
             - name: REDIS_URL
@@ -186,6 +188,7 @@ spec:
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           command: ["/usr/local/bin/dispatcher"]
           env:
+            {{- include "slack.gomaxprocs" (dict "root" $ "key" "dispatcher") | nindent 12 }}
             - name: PORT
               value: "8202"
             - name: REDIS_URL

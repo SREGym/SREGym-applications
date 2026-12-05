@@ -109,6 +109,7 @@ spec:
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           command: ["/usr/local/bin/kafkagate"]
           env:
+            {{- include "slack.gomaxprocs" (dict "root" $ "key" "kafkagate") | nindent 12 }}
             - {name: PORT, value: "8120"}
             - {name: REDPANDA_BROKERS, value: "redpanda:9092"}
           ports:

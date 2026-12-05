@@ -449,6 +449,7 @@ spec:
           args:
             - "--extend.query-path=/etc/postgres-exporter/queries.yaml"
           env:
+            {{- include "slack.gomaxprocs" (dict "root" $ "key" "postgresExporter") | nindent 12 }}
             - name: DATA_SOURCE_NAME
               value: "postgresql://{{ .Values.postgres.adminRole }}:{{ .Values.postgres.adminPassword }}@db:5432/{{ .Values.postgres.database }}?sslmode=disable"
           ports:

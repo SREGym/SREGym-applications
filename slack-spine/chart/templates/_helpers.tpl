@@ -20,6 +20,17 @@ Usage: {{ include "slack.resources" (dict "root" $ "key" "message") | nindent 12
 {{- end -}}
 
 {{/*
+GOMAXPROCS env entry for a Go container's component key, falling back to
+workers.gomaxprocs.default. See values.yaml `workers`.
+Usage, as the first item of an env list:
+  {{- include "slack.gomaxprocs" (dict "root" $ "key" "wsGateway") | nindent 12 }}
+*/}}
+{{- define "slack.gomaxprocs" -}}
+{{- $p := .root.Values.workers.gomaxprocs -}}
+- {name: GOMAXPROCS, value: {{ index $p .key | default $p.default | quote }}}
+{{- end -}}
+
+{{/*
 True if a component is enabled (defaults to false if the key is absent).
 Usage: {{ if (include "slack.enabled" (dict "root" $ "key" "message")) }}
 */}}

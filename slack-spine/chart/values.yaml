@@ -535,6 +535,20 @@ obs:
 # postgres-exporter resource block (shares the obs profile via slack.resources key "obs").
 postgresExporter: {}
 
+# Runtime worker counts. nginx (`worker_processes auto`), Envoy (default `--concurrency`)
+# and the Go runtime before 1.25 (`GOMAXPROCS`) size their worker pools from the host's
+# CPU count and never read the container's CPU limit. On a 160-CPU node cdn-static
+# started 160 nginx workers against its 96Mi limit and crash-looped from deploy time.
+# Each pin reproduces a 4-CPU machine, so a pod behaves the same on any host. Redpanda's
+# `--smp` above is the same pin for Seastar.
+workers:
+  nginx: 4
+  envoy: 4
+  # Every container running a Go binary, keyed like `resources`; `default` covers the
+  # rest. A component granted more CPUs than this can raise its own entry to match.
+  gomaxprocs:
+    default: 4
+
 # Per-component resource requests/limits. CPU limits are load-bearing (a fault must
 # saturate at the component's own limit, not on host contention). Target 12 vCPU/16 GB.
 resources:

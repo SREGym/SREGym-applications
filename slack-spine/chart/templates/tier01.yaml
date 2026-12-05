@@ -79,7 +79,8 @@ spec:
         - name: envoy
           image: {{ .Values.images.envoy | quote }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
-          command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--service-cluster", "edge"]
+          command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--service-cluster", "edge",
+                    "--concurrency", {{ .Values.workers.envoy | quote }}]
           ports:
             - {name: edge, containerPort: 8443}
             - {name: admin, containerPort: 9901}
@@ -156,6 +157,7 @@ spec:
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           command: ["/usr/local/bin/ws-gateway"]
           env:
+            {{- include "slack.gomaxprocs" (dict "root" $ "key" "wsGateway") | nindent 12 }}
             - name: PORT
               value: "9101"
             - name: RING_PATH
@@ -221,6 +223,15 @@ spec:
         - name: nginx
           image: {{ .Values.images.cdn | quote }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          # nginx rejects a second worker_processes passed with `-g` as a duplicate, so
+          # the pin rewrites the image's `worker_processes auto` before its entrypoint
+          # runs. The grep fails the start if a future image's config stops matching.
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              sed -i 's/^worker_processes .*/worker_processes {{ .Values.workers.nginx }};/' /etc/nginx/nginx.conf
+              grep -qx 'worker_processes {{ .Values.workers.nginx }};' /etc/nginx/nginx.conf
+              exec /docker-entrypoint.sh nginx -g 'daemon off;'
           ports:
             - name: http
               containerPort: 80
@@ -273,6 +284,7 @@ spec:
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           command: ["/usr/local/bin/geodns"]
           env:
+            {{- include "slack.gomaxprocs" (dict "root" $ "key" "geodns") | nindent 12 }}
             - {name: PORT, value: "8053"}
           ports:
             - name: http

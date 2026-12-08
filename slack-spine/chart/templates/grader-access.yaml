@@ -10,6 +10,7 @@ metadata:
   labels:
     {{- include "slack.labels" $ | nindent 4 }}
     app.kubernetes.io/component: loadgen
+{{- with $.Values.sregym.loadgenLabels }}{{ toYaml . | nindent 4 }}{{- end }}
 type: Opaque
 data:
   token: {{ if $existing }}{{ required "existing loadgen-grader-access Secret lacks token" (index $existing.data "token") | quote }}{{ else }}{{ randAlphaNum 48 | b64enc | quote }}{{ end }}

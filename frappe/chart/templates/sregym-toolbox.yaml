@@ -17,7 +17,7 @@ metadata:
 data:
   disabled-command: |
     #!/bin/sh
-    echo "$(basename "$0") is not used in this environment; report findings through the SREGym submission API." >&2
+    echo "$(basename "$0") is not available in this environment." >&2
     exit 2
 ---
 apiVersion: apps/v1

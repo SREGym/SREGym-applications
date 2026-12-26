@@ -5,7 +5,7 @@ Go services provide real-time delivery and search. Python workers consume Redpan
 PostgreSQL, Redis, and MinIO store application state.
 
 Application roles expose configuration, reload, event, and sequencer APIs on port 8000.
-The database maintenance API is `/v1/maintenance` on `db-maintenance:8081`.
+When the database and its maintenance controller are enabled, the toolbox sets `MAINTENANCE_API_URL` to `http://db-maintenance:8081/v1/maintenance`.
 
 ## SREGym integration
 

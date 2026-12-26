@@ -441,9 +441,6 @@ data:
           max_overflow: {{ $rc.db.max_overflow }}
           pool_timeout_s: {{ $rc.db.pool_timeout_s }}
           hold_ms: {{ $rc.db.hold_ms }}
-          # In-lock sequencer hold (default 0 -> no-op; servicekit also defaults it to 0
-          # if absent, so every shipped scenario is behaviorally byte-identical). A fault
-          # overlay (03-S1) sets it > 0 on the message role to serialize hot-channel writes.
           seq_lock_hold_ms: {{ $rc.db.seq_lock_hold_ms | default 0 }}
         # Mesh client policy (servicekit/mesh.ts): the per-role service-to-service HTTP retry/breaker
         # knobs. Rendered UNIFORMLY on every role (D7) with default-safe values (retries=1, breaker off)
